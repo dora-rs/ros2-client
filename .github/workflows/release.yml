@@ -1,0 +1,42 @@
+# Publish dora-ros2-client to crates.io. Run it by hand from the Actions tab, first
+# with dry_run (the default), then without. Needs the CARGO_REGISTRY_TOKEN
+# secret: a crates.io token with the publish-new, publish-update and
+# change-owners scopes, from a member of the dora-rs core team.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Package and verify only, without uploading
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - name: cargo publish
+        run: cargo publish ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      # Every release keeps the dora-rs core team as an owner, so publishing
+      # never depends on one person. Adding an existing owner again fails, so
+      # the step only adds the team when it is missing.
+      - name: Make the dora-rs core team an owner
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if cargo owner --list dora-ros2-client | grep -q 'github:dora-rs:core'; then
+            echo "github:dora-rs:core already owns dora-ros2-client"
+          else
+            cargo owner --add github:dora-rs:core dora-ros2-client
+          fi
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
