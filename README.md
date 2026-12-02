@@ -1,10 +1,21 @@
-# ROS2 Client
+# dora-ros2-client
 
-[![Static Checks](https://github.com/Atostek/ros2-client/actions/workflows/static-checks.yml/badge.svg)](https://github.com/Atostek/ros2-client/actions/workflows/static-checks.yml)
-[![Tests on Ubuntu](https://github.com/Atostek/ros2-client/actions/workflows/tests.yml/badge.svg)](https://github.com/Atostek/ros2-client/actions/workflows/tests.yml)
-[![Tests on macOS](https://github.com/Atostek/ros2-client/actions/workflows/tests-macos.yml/badge.svg)](https://github.com/Atostek/ros2-client/actions/workflows/tests-macos.yml)
-[![Security audit](https://github.com/Atostek/ros2-client/actions/workflows/audit.yml/badge.svg)](https://github.com/Atostek/ros2-client/actions/workflows/audit.yml)
+[![Static Checks](https://github.com/dora-rs/ros2-client/actions/workflows/static-checks.yml/badge.svg)](https://github.com/dora-rs/ros2-client/actions/workflows/static-checks.yml)
+[![Tests on Ubuntu](https://github.com/dora-rs/ros2-client/actions/workflows/tests.yml/badge.svg)](https://github.com/dora-rs/ros2-client/actions/workflows/tests.yml)
+[![Tests on macOS](https://github.com/dora-rs/ros2-client/actions/workflows/tests-macos.yml/badge.svg)](https://github.com/dora-rs/ros2-client/actions/workflows/tests-macos.yml)
 
+**This is a fork of [ros2-client](https://github.com/Atostek/ros2-client) maintained by [dora-rs](https://github.com/dora-rs), published on crates.io as [`dora-ros2-client`](https://crates.io/crates/dora-ros2-client).** It carries fixes that [dora](https://github.com/dora-rs/dora)'s ROS 2 bridge needs before upstream releases them. Each of them is also proposed upstream, and this fork follows upstream's `master`. [NOTICE](NOTICE) lists the changes. It builds on [`dora-rustdds`](https://github.com/dora-rs/RustDDS), the dora-rs fork of RustDDS.
+
+The library keeps the name `ros2_client`, so code written for ros2-client builds unchanged:
+
+```toml
+[dependencies]
+ros2-client = { package = "dora-ros2-client", version = "0.12.2" }
+```
+
+Report problems with this fork in [dora-rs/ros2-client](https://github.com/dora-rs/ros2-client/issues). The rest of this README is upstream's.
+
+---
 
 This is a Rust native client library for [ROS2](https://docs.ros.org/en/galactic/index.html). 
 It does not link to [rcl](https://github.com/ros2/rcl), 

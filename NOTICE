@@ -1,0 +1,22 @@
+dora-ros2-client
+Copyright Atostek Oy and the ros2-client contributors.
+Modifications copyright the dora-rs contributors.
+
+This is a modified version of ros2-client
+(https://github.com/Atostek/ros2-client), licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+It is based on ros2-client master at commit f3d0904 (after the 0.12.1
+release). The dora-rs contributors made these changes:
+
+- Wait for the remote side of a match in `wait_for_service`, and add
+  `ActionClient::wait_for_action_server` (proposed upstream as
+  Atostek/ros2-client#84).
+- Let `NodeOptions` set the service mapping of the parameter services
+  (Atostek/ros2-client#86).
+- Announce REP-2016 type hashes on DDS endpoints (Atostek/ros2-client#88).
+- Depend on dora-rustdds, the dora-rs fork of RustDDS (library `rustdds`),
+  which carries the RustDDS changes the items above need.
+- Rename the package to dora-ros2-client, keeping the library name
+  `ros2_client`, add the Apache-2.0 LICENSE file, and update the package
+  metadata and README for the fork.
