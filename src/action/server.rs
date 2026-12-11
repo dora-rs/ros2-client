@@ -397,13 +397,17 @@ where
     // because we are holding lock to self there.
     if result.is_ok() {
       self.publish_statuses().await;
-      self.actionserver.my_goal_server.send_response(
-        handle.req_id,
-        SendGoalResponse {
-          accepted: true,
-          stamp: now,
-        },
-      )?;
+      self
+        .actionserver
+        .my_goal_server
+        .async_send_response(
+          handle.req_id,
+          SendGoalResponse {
+            accepted: true,
+            stamp: now,
+          },
+        )
+        .await?;
     }
     result
   }
@@ -444,13 +448,17 @@ where
     };
 
     if result.is_ok() {
-      self.actionserver.my_goal_server.send_response(
-        handle.req_id,
-        SendGoalResponse {
-          accepted: false,
-          stamp: builtin_interfaces::Time::now(),
-        },
-      )?;
+      self
+        .actionserver
+        .my_goal_server
+        .async_send_response(
+          handle.req_id,
+          SendGoalResponse {
+            accepted: false,
+            stamp: builtin_interfaces::Time::now(),
+          },
+        )
+        .await?;
     }
 
     result
@@ -580,6 +588,13 @@ where
         }
       }
     };
+    // `send_result` below runs under the `goals` lock, so it cannot wait for
+    // the Client's Response Reader itself.
+    self
+      .actionserver
+      .my_result_server
+      .wait_for_response_reader(req_id)
+      .await;
     let ret_value = match self.goals.lock().unwrap().entry(handle.inner.goal_id) {
       Entry::Vacant(_) => Err(GoalError::NoSuchGoal),
       Entry::Occupied(o) => {
