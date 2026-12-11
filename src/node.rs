@@ -997,6 +997,15 @@ impl Node {
     }
   }
 
+  /// A handle on the remote endpoints that this Node's endpoints have
+  /// matched, as the Spinner records them. It does not borrow the Node.
+  pub(crate) fn matched_endpoints(&self) -> MatchedEndpoints {
+    MatchedEndpoints {
+      readers_to_remote_writers: Arc::clone(&self.readers_to_remote_writers),
+      writers_to_remote_readers: Arc::clone(&self.writers_to_remote_readers),
+    }
+  }
+
   pub(crate) fn get_publisher_count(&self, subscription_guid: GUID) -> usize {
     self
       .readers_to_remote_writers
@@ -1607,6 +1616,60 @@ macro_rules! rosout {
             std::line!(),
         );
     );
+}
+
+/// The remote endpoints that a Node's local endpoints have matched on our
+/// side, shared with the Node and kept up to date by its Spinner. Without a
+/// Spinner nothing is recorded.
+#[derive(Clone, Default)]
+pub(crate) struct MatchedEndpoints {
+  readers_to_remote_writers: Arc<Mutex<BTreeMap<GUID, BTreeSet<GUID>>>>,
+  writers_to_remote_readers: Arc<Mutex<BTreeMap<GUID, BTreeSet<GUID>>>>,
+}
+
+impl MatchedEndpoints {
+  /// Whether the local Reader `reader` has matched a remote Writer for which
+  /// `is_wanted` holds.
+  pub(crate) fn reader_has_writer(&self, reader: GUID, is_wanted: impl Fn(GUID) -> bool) -> bool {
+    Self::has_match(&self.readers_to_remote_writers, reader, is_wanted)
+  }
+
+  /// Whether the local Writer `writer` has matched a remote Reader for which
+  /// `is_wanted` holds.
+  pub(crate) fn writer_has_reader(&self, writer: GUID, is_wanted: impl Fn(GUID) -> bool) -> bool {
+    Self::has_match(&self.writers_to_remote_readers, writer, is_wanted)
+  }
+
+  /// Records that `local_reader` has matched `remote_writer`, as the Spinner
+  /// does.
+  #[cfg(test)]
+  pub(crate) fn add_reader_match(&self, local_reader: GUID, remote_writer: GUID) {
+    Self::add_match(&self.readers_to_remote_writers, local_reader, remote_writer);
+  }
+
+  /// Records that `local_writer` has matched `remote_reader`, as the Spinner
+  /// does.
+  #[cfg(test)]
+  pub(crate) fn add_writer_match(&self, local_writer: GUID, remote_reader: GUID) {
+    Self::add_match(&self.writers_to_remote_readers, local_writer, remote_reader);
+  }
+
+  #[cfg(test)]
+  fn add_match(map: &Mutex<BTreeMap<GUID, BTreeSet<GUID>>>, local: GUID, remote: GUID) {
+    map.lock().unwrap().entry(local).or_default().insert(remote);
+  }
+
+  fn has_match(
+    map: &Mutex<BTreeMap<GUID, BTreeSet<GUID>>>,
+    local: GUID,
+    is_wanted: impl Fn(GUID) -> bool,
+  ) -> bool {
+    map
+      .lock()
+      .unwrap()
+      .get(&local)
+      .is_some_and(|remotes| remotes.iter().copied().any(is_wanted))
+  }
 }
 
 /// Future type for waiting Readers to appear over ROS2 Topic.
