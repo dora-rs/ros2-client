@@ -35,10 +35,10 @@ where
 }
 
 /// How long [`Server::async_send_response`] waits for the Response Writer to
-/// match the Response Reader of the requesting Client. rmw_cyclonedds and
-/// rmw_fastrtps wait about 100 ms for the same; this is longer for loaded
-/// hosts, and only spent when the Client has not been matched yet.
-const RESPONSE_READER_TIMEOUT: Duration = Duration::from_secs(1);
+/// match the Response Reader of the requesting Client, and how often it
+/// checks. The same as rmw_cyclonedds (`rmw_send_response`); rmw_fastrtps
+/// waits for the writer's reliability `max_blocking_time`, 100 ms by default.
+const RESPONSE_READER_TIMEOUT: Duration = Duration::from_millis(100);
 const RESPONSE_READER_POLL_INTERVAL: Duration = Duration::from_millis(10);
 
 /// Whether two endpoints belong to the same remote participant, as far as a
@@ -232,7 +232,7 @@ where
   ///
   /// Before sending, waits (boundedly) until the requesting Client's
   /// Response Reader has been matched, so that the response is not lost to
-  /// discovery: at most one second, and only when the Client is new.
+  /// discovery: at most 100 ms, and only when the Client is new.
   pub async fn async_send_response(
     &self,
     rmw_req_id: RmwRequestId,
